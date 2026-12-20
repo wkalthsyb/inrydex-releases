@@ -1,0 +1,64 @@
+name: Build APKs (free public build host)
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'rider | driver | both'
+        required: true
+        default: 'both'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [rider, driver]
+    steps:
+      - name: Checkout app source (private repo)
+        uses: actions/checkout@v4
+        with:
+          repository: wkalthsyb/inrydex-${{ matrix.app }}
+          token: ${{ secrets.BUILD_PAT }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Check translation keys
+        run: python3 tool/check_l10n.py
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/inrydex-release.jks"
+          cat > android/key.properties <<EOF
+          storeFile=$RUNNER_TEMP/inrydex-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Read version
+        id: v
+        run: |
+          LINE=$(grep '^version:' pubspec.yaml | head -1 | sed 's/version: *//')
+          echo "name=${LINE%%+*}" >> "$GITHUB_OUTPUT"
+          echo "code=${LINE##*+}" >> "$GITHUB_OUTPUT"
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ matrix.app }}-v${{ steps.v.outputs.name }}
+          name: inRydex ${{ matrix.app }} ${{ steps.v.outputs.name }} (${{ steps.v.outputs.code }})
+          files: build/app/outputs/flutter-apk/app-release.apk
+          fail_on_unmatched_files: true
