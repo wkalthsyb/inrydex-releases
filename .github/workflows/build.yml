@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.app == 'both' || github.event.inputs.app == matrix.app }}
     strategy:
       fail-fast: false
       matrix:
