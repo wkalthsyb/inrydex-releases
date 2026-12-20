@@ -11,11 +11,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: ${{ github.event.inputs.app == 'both' || github.event.inputs.app == matrix.app }}
     strategy:
       fail-fast: false
       matrix:
-        app: [rider, driver]
+        app: ${{ fromJSON(github.event.inputs.app == 'both' && '["rider","driver"]' || format('["{0}"]', github.event.inputs.app)) }}
     steps:
       - name: Checkout app source (private repo)
         uses: actions/checkout@v4
