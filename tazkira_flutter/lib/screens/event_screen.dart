@@ -6,6 +6,7 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../models/models.dart';
 import 'seats_screen.dart';
+import '../widgets/map_embed.dart';
 
 class EventScreen extends StatefulWidget {
   final int eventId;
@@ -167,6 +168,10 @@ class _EventScreenState extends State<EventScreen> {
             Text('${ev.area}، ${ev.city}', style: TextStyle(fontSize: 12.5, color: c.dim)),
           if (ev.address.isNotEmpty)
             Text(ev.address, style: TextStyle(fontSize: 12, color: c.dim2, height: 1.6)),
+          if (_mapUrl(ev) != null) ...[
+            const SizedBox(height: 10),
+            MapEmbed(url: _mapUrl(ev)!),
+          ],
           const SizedBox(height: 10),
           Row(
             children: [
@@ -232,4 +237,14 @@ class _EventScreenState extends State<EventScreen> {
       ),
     );
   }
+}
+
+/// نفس رابط الـ embed اللي الموقع بيستخدمه — من غير أي API key
+String? _mapUrl(EvDetail ev) {
+  if (ev.lat != null && ev.lon != null) {
+    return 'https://maps.google.com/maps?q=${ev.lat},${ev.lon}&z=16&hl=ar&output=embed';
+  }
+  final a = [ev.address, ev.area, ev.city].where((x) => x.trim().isNotEmpty).join('، ');
+  if (a.trim().isEmpty) return null;
+  return 'https://maps.google.com/maps?q=${Uri.encodeComponent('$a، مصر')}&z=15&hl=ar&output=embed';
 }
