@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../core/api.dart';
 import '../core/format.dart';
@@ -169,7 +170,27 @@ class _OrgScreenState extends State<OrgScreen> {
             children: [
               _kpi(context, 'الرصيد المتاح', money((_stats['balance'] ?? 0).toDouble()), 'بعد العمولة'),
               const SizedBox(width: 10),
-              _kpi(context, 'عمولة المنصة', money((_stats['commission'] ?? 0).toDouble()), 'على المبيعات'),
+              _kpi(context, 'الحضور الفعلي', '${_stats['attended'] ?? 0}', 'دخلوا بالباركود'),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _export('xlsx'),
+                  icon: const Icon(Icons.grid_on, size: 18),
+                  label: const Text('تصدير Excel'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _export('pdf'),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: const Text('تصدير PDF'),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -274,6 +295,12 @@ class _OrgScreenState extends State<OrgScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _export(String type) async {
+    final t = Api.instance.token ?? '';
+    final url = '${ApiConfig.v1}/org/export?type=$type&token=$t';
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
   Widget _kpi(BuildContext context, String label, String value, String sub) {
