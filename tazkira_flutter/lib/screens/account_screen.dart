@@ -29,6 +29,7 @@ class AccountScreen extends StatefulWidget {
 
 class _AccountScreenState extends State<AccountScreen> {
   bool _register = false;
+  String _role = 'attendee';
   bool _busy = false;
   bool _googleBusy = false;
   String? _error;
@@ -61,6 +62,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 'phone': _phone.text.trim(),
                 'email': _email.text.trim(),
                 'pass': _pass.text,
+                'role': _role,
                 if (_cf.isNotEmpty) 'cf': _cf,
               }
             : {
@@ -108,6 +110,34 @@ class _AccountScreenState extends State<AccountScreen> {
         _error = e.toString();
       });
     }
+  }
+
+  Widget _roleChip(String label, String value, IconData icon, dynamic c) {
+    final on = _role == value;
+    return InkWell(
+      onTap: () => setState(() => _role = value),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: on ? c.acc.withOpacity(0.12) : c.card2,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: on ? c.acc : c.line, width: on ? 1.5 : 1),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 16, color: on ? c.acc : c.dim),
+            const SizedBox(width: 6),
+            Text(label,
+                style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: on ? FontWeight.w800 : FontWeight.w500,
+                    color: on ? c.acc : c.dim)),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -189,7 +219,15 @@ class _AccountScreenState extends State<AccountScreen> {
         const SizedBox(height: 16),
         if (_register) ...[
           TextField(controller: _name, decoration: const InputDecoration(labelText: 'الاسم بالكامل')),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _roleChip('مشتري', 'attendee', Icons.confirmation_number_outlined, c)),
+              const SizedBox(width: 8),
+              Expanded(child: _roleChip('منظّم فعاليات', 'organizer', Icons.dashboard_outlined, c)),
+            ],
+          ),
+          const SizedBox(height: 12),
         ],
         TextField(
           controller: _phone,
