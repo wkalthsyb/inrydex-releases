@@ -8,7 +8,12 @@ class Session {
   static final Session instance = Session._();
 
   Map<String, dynamic>? user;
+  Map<String, dynamic>? org;
+  /// بيتغيّر كل ما حد يدخل/يخرج — عشان الصفحة الرئيسية تعيد بناء التابات
+  static final ValueNotifier<int> rev = ValueNotifier<int>(0);
   bool get loggedIn => user != null && Api.instance.token != null;
+  bool get isOrg => (user?['role'] ?? '') == 'organizer';
+  bool get isAdmin => (user?['role'] ?? '') == 'admin';
   ThemeMode themeMode = ThemeMode.dark;
 
   Future<void> load() async {
@@ -28,7 +33,9 @@ class Session {
       try {
         final res = await Api.instance.get('me');
         user = (res['user'] as Map).cast<String, dynamic>();
+        org = (res['org'] as Map?)?.cast<String, dynamic>();
         await _persistUser();
+        rev.value++;
       } catch (_) {}
     }
   }
@@ -39,10 +46,19 @@ class Session {
     await prefs.setString('theme', m == ThemeMode.light ? 'light' : 'dark');
   }
 
-  Future<void> setAuth(String token, Map<String, dynamic> u) async {
+  Future<void> setAuth(String token, Map<String, dynamic> u, {Map<String, dynamic>? o}) async {
     await Api.instance.setToken(token);
     user = u;
+    org = o;
     await _persistUser();
+    rev.value++;
+    try {
+      final res = await Api.instance.get('me');
+      user = (res['user'] as Map).cast<String, dynamic>();
+      org = (res['org'] as Map?)?.cast<String, dynamic>();
+      await _persistUser();
+      rev.value++;
+    } catch (_) {}
   }
 
   Future<void> _persistUser() async {
@@ -56,6 +72,8 @@ class Session {
   Future<void> logout() async {
     await Api.instance.setToken(null);
     user = null;
+    org = null;
+    rev.value++;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('user_name');
     await prefs.remove('user_phone');
