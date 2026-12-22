@@ -1,5 +1,5 @@
 name: Build Tazkira Flutter apps
-# v3
+# v4
 
 on:
   workflow_dispatch:
@@ -28,7 +28,8 @@ jobs:
       - name: Scaffold android project
         working-directory: tazkira_flutter
         run: |
-          flutter create --org app --project-name tazkira --platforms=android --overwrite .
+          flutter create --org app --project-name tazkira --platforms=android /tmp/gen
+          cp -r /tmp/gen/android ./android
           rm -f android/app/src/main/res/values/strings.xml
 
       - name: Apply Tazkira android config + signing
