@@ -7,6 +7,8 @@ import '../models/models.dart';
 import 'event_screen.dart';
 import 'tickets_screen.dart';
 import 'account_screen.dart';
+import 'org_screen.dart';
+import '../core/session.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -23,15 +25,21 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return Scaffold(
+    return ValueListenableBuilder<int>(
+      valueListenable: Session.rev,
+      builder: (context, _, __) {
+        final isOrg = Session.instance.isOrg;
+        final tabs = <Widget>[
+          _EventsTab(onToggleTheme: widget.onToggleTheme, themeMode: widget.themeMode),
+          if (isOrg) const OrgScreen() else const TicketsScreen(),
+          const AccountScreen(),
+        ];
+        final idx = _tab < tabs.length ? _tab : 0;
+        return Scaffold(
       body: SafeArea(
         child: IndexedStack(
-          index: _tab,
-          children: [
-            _EventsTab(onToggleTheme: widget.onToggleTheme, themeMode: widget.themeMode),
-            const TicketsScreen(),
-            const AccountScreen(),
-          ],
+          index: idx,
+          children: tabs,
         ),
       ),
       bottomNavigationBar: Container(
@@ -40,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
           border: Border(top: BorderSide(color: c.line)),
         ),
         child: BottomNavigationBar(
-          currentIndex: _tab,
+          currentIndex: idx,
           onTap: (i) => setState(() => _tab = i),
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -49,13 +57,18 @@ class _HomeScreenState extends State<HomeScreen> {
           type: BottomNavigationBarType.fixed,
           selectedLabelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 11.5, fontWeight: FontWeight.w700),
           unselectedLabelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 11.5),
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.local_activity_outlined), activeIcon: Icon(Icons.local_activity), label: 'الفعاليات'),
-            BottomNavigationBarItem(icon: Icon(Icons.confirmation_number_outlined), activeIcon: Icon(Icons.confirmation_number), label: 'تذاكري'),
-            BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'حسابي'),
+          items: [
+            const BottomNavigationBarItem(icon: Icon(Icons.local_activity_outlined), activeIcon: Icon(Icons.local_activity), label: 'الفعاليات'),
+            if (isOrg)
+              const BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: 'لوحتي')
+            else
+              const BottomNavigationBarItem(icon: Icon(Icons.confirmation_number_outlined), activeIcon: Icon(Icons.confirmation_number), label: 'تذاكري'),
+            const BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'حسابي'),
           ],
         ),
       ),
+        );
+      },
     );
   }
 }
