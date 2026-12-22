@@ -130,11 +130,10 @@ extension AppColorsX on BuildContext {
 }
 
 ThemeData buildTheme(AppColors p, Brightness b) {
-  final base = ThemeData(brightness: b, useMaterial3: true);
+  final base = ThemeData(brightness: b, useMaterial3: true, fontFamily: 'Cairo');
   return base.copyWith(
     scaffoldBackgroundColor: p.bg,
     canvasColor: p.bg,
-    fontFamily: 'Cairo',
     colorScheme: base.colorScheme.copyWith(
       primary: p.acc,
       onPrimary: p.accTxt,
