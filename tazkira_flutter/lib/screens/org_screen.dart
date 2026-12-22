@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../core/api.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import 'org_profile_screen.dart';
 
 /// لوحة المنظّم جوه نفس التطبيق: أرقامه، فعالياته، آخر المبيعات
 class OrgScreen extends StatefulWidget {
@@ -16,6 +18,7 @@ class _OrgScreenState extends State<OrgScreen> {
   bool _loading = true;
   String? _error;
   Map<String, dynamic> _stats = {};
+  Map<String, dynamic> _profile = {};
   Map<String, dynamic>? _org;
   List<Map<String, dynamic>> _events = [];
   List<Map<String, dynamic>> _orders = [];
@@ -33,10 +36,16 @@ class _OrgScreenState extends State<OrgScreen> {
     });
     try {
       final d = await Api.instance.get('org');
+      Map<String, dynamic> prof = {};
+      try {
+        final pr = await Api.instance.get('org/profile');
+        prof = (pr['profile'] as Map).cast<String, dynamic>();
+      } catch (_) {}
       final ev = await Api.instance.get('org/events');
       final or = await Api.instance.get('org/orders');
       setState(() {
         _stats = (d['stats'] as Map?)?.cast<String, dynamic>() ?? {};
+        _profile = prof;
         _org = (d['org'] as Map?)?.cast<String, dynamic>();
         _events = ((ev['events'] as List?) ?? []).map((e) => (e as Map).cast<String, dynamic>()).toList();
         _orders = ((or['orders'] as List?) ?? []).map((e) => (e as Map).cast<String, dynamic>()).toList();
@@ -81,8 +90,51 @@ class _OrgScreenState extends State<OrgScreen> {
               IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
             ],
           ),
-          if ((_org?['company'] ?? '').toString().isNotEmpty)
-            Text(_org!['company'].toString(), style: TextStyle(fontSize: 12.5, color: c.dim)),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: c.card,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: c.line),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: c.card2,
+                  child: (_profile['logo'] ?? '').toString().isNotEmpty
+                      ? ClipOval(child: CachedNetworkImage(imageUrl: _profile['logo'].toString(), width: 44, height: 44, fit: BoxFit.cover))
+                      : Icon(Icons.storefront, size: 20, color: c.dim),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text((_profile['company'] ?? _org?['company'] ?? '').toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                      Text('${_profile['phone'] ?? ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, color: c.dim2)),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    final ok = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(builder: (_) => const OrgProfileScreen()),
+                    );
+                    if (ok == true) _load();
+                  },
+                  child: const Text('تعديل'),
+                ),
+              ],
+            ),
+          ),
           if (!verified) ...[
             const SizedBox(height: 12),
             Container(
@@ -97,7 +149,7 @@ class _OrgScreenState extends State<OrgScreen> {
                   Icon(Icons.hourglass_top, size: 18, color: c.dim),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('حسابك كمنظّم لسه تحت المراجعة — هنبلّغك أول ما يتوثّق.',
+                    child: Text('حسابك تحت المراجعة — تقدر تنشر فعاليات بعد الموافقة. أرقامك وفعالياتك تحت زي ما هي.',
                         style: TextStyle(fontSize: 12.5, color: c.dim)),
                   ),
                 ],
