@@ -6,6 +6,7 @@ import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import 'org_profile_screen.dart';
+import 'org_event_form.dart';
 
 /// لوحة المنظّم جوه نفس التطبيق: أرقامه، فعالياته، آخر المبيعات
 class OrgScreen extends StatefulWidget {
@@ -88,6 +89,16 @@ class _OrgScreenState extends State<OrgScreen> {
           Row(
             children: [
               Expanded(child: Text('لوحتي', style: Theme.of(context).textTheme.titleLarge)),
+              TextButton.icon(
+                onPressed: () async {
+                  final ok = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(builder: (_) => const OrgEventForm()),
+                  );
+                  if (ok == true) _load();
+                },
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('فعالية جديدة'),
+              ),
               IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
             ],
           ),
@@ -207,7 +218,15 @@ class _OrgScreenState extends State<OrgScreen> {
               final sold = (e['sold'] ?? 0) as int;
               final cap = (e['capacity'] ?? 0) as int;
               final pct = cap > 0 ? (sold / cap) : 0.0;
-              return Container(
+              return InkWell(
+                onTap: () async {
+                  final ok = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(builder: (_) => OrgEventForm(id: (e['id'] as num).toInt())),
+                  );
+                  if (ok == true) _load();
+                },
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -241,6 +260,7 @@ class _OrgScreenState extends State<OrgScreen> {
                     Text('$sold من $cap تذكرة', style: TextStyle(fontSize: 11, color: c.dim2)),
                   ],
                 ),
+              ),
               );
             }),
           const SizedBox(height: 10),
