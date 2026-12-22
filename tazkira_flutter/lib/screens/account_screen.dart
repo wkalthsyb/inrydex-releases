@@ -1,7 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../core/api.dart';
+import '../core/config.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../widgets/turnstile.dart';
+import 'forgot_screen.dart';
+
+/// أول حرفين من الاسم كأفاتار — «إدارة المنصة» → «إم»
+String initialsOf(String name) {
+  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.trim().isNotEmpty).toList();
+  if (parts.isEmpty) return '';
+  if (parts.length == 1) {
+    final ch = parts.first.characters;
+    if (ch.length >= 2) return ch.take(2).toString();
+    return ch.first;
+  }
+  return parts[0].characters.first + parts[1].characters.first;
+}
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -13,11 +30,22 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   bool _register = false;
   bool _busy = false;
+  bool _googleBusy = false;
   String? _error;
+  String _cf = '';
+  String _version = '';
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
   final _pass = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    PackageInfo.fromPlatform().then((pi) {
+      if (mounted) setState(() => _version = 'الإصدار ${pi.version} (${pi.buildNumber})');
+    });
+  }
 
   Future<void> _submit() async {
     setState(() {
@@ -33,8 +61,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 'phone': _phone.text.trim(),
                 'email': _email.text.trim(),
                 'pass': _pass.text,
+                if (_cf.isNotEmpty) 'cf': _cf,
               }
-            : {'phone': _phone.text.trim(), 'pass': _pass.text},
+            : {
+                'phone': _phone.text.trim(),
+                'pass': _pass.text,
+                if (_cf.isNotEmpty) 'cf': _cf,
+              },
       );
       await Session.instance.setAuth(res['token'].toString(), (res['user'] as Map).cast<String, dynamic>());
       if (mounted) setState(() => _busy = false);
@@ -46,11 +79,44 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
+  Future<void> _google() async {
+    setState(() {
+      _googleBusy = true;
+      _error = null;
+    });
+    try {
+      final g = GoogleSignIn(serverClientId: ServerConfig.googleClient, scopes: const ['email', 'profile']);
+      final acc = await g.signIn();
+      if (acc == null) {
+        setState(() => _googleBusy = false);
+        return;
+      }
+      final auth = await acc.authentication;
+      final idToken = auth.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw 'مقدرناش نجيب توكن جوجل — جرّب تاني';
+      }
+      final res = await Api.instance.post('google', {
+        'id_token': idToken,
+        if (_cf.isNotEmpty) 'cf': _cf,
+      });
+      await Session.instance.setAuth(res['token'].toString(), (res['user'] as Map).cast<String, dynamic>());
+      if (mounted) setState(() => _googleBusy = false);
+    } catch (e) {
+      setState(() {
+        _googleBusy = false;
+        _error = e.toString();
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.c;
     final u = Session.instance.user;
     if (u != null) {
+      final nm = (u['name'] ?? '').toString().trim();
+      final ini = initialsOf(nm);
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -68,17 +134,25 @@ class _AccountScreenState extends State<AccountScreen> {
                 CircleAvatar(
                   radius: 24,
                   backgroundColor: c.acc,
-                  child: Text(
-                    (u['name'] ?? '؟').toString().characters.first,
-                    style: TextStyle(color: c.accTxt, fontWeight: FontWeight.w800, fontFamily: 'Cairo'),
-                  ),
+                  child: ini.isEmpty
+                      ? Icon(Icons.person, color: c.accTxt, size: 26)
+                      : Text(
+                          ini,
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(
+                            color: c.accTxt,
+                            fontWeight: FontWeight.w800,
+                            fontSize: ini.characters.length > 1 ? 18 : 22,
+                            height: 1.1,
+                          ),
+                        ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text((u['name'] ?? '').toString(),
+                      Text(nm.isEmpty ? 'بدون اسم' : nm,
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                       Text((u['phone'] ?? '').toString(), style: TextStyle(fontSize: 12.5, color: c.dim)),
                       if ((u['email'] ?? '').toString().isNotEmpty)
@@ -98,6 +172,9 @@ class _AccountScreenState extends State<AccountScreen> {
             icon: const Icon(Icons.logout, size: 18),
             label: const Text('خروج'),
           ),
+          const SizedBox(height: 18),
+          if (_version.isNotEmpty)
+            Center(child: Text(_version, style: TextStyle(fontSize: 11.5, color: c.dim2))),
         ],
       );
     }
@@ -133,6 +210,10 @@ class _AccountScreenState extends State<AccountScreen> {
           obscureText: true,
           decoration: const InputDecoration(labelText: 'الباسورد'),
         ),
+        if (ServerConfig.captchaOn) ...[
+          const SizedBox(height: 10),
+          TurnstileBox(onToken: (t) => setState(() => _cf = t)),
+        ],
         if (_error != null) ...[
           const SizedBox(height: 10),
           Text(_error!, style: TextStyle(color: c.bad, fontSize: 12.5)),
@@ -144,14 +225,40 @@ class _AccountScreenState extends State<AccountScreen> {
               ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : Text(_register ? 'افتح الحساب' : 'دخول'),
         ),
-        const SizedBox(height: 10),
-        TextButton(
-          onPressed: () => setState(() {
-            _register = !_register;
-            _error = null;
-          }),
-          child: Text(_register ? 'عندك حساب؟ سجّل دخول' : 'جديد؟ افتح حساب'),
+        if (ServerConfig.googleOn) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _googleBusy ? null : _google,
+            icon: _googleBusy
+                ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.g_mobiledata, size: 26),
+            label: const Text('الدخول بحساب جوجل'),
+          ),
+        ],
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () async {
+                final ok = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(builder: (_) => const ForgotScreen()),
+                );
+                if (ok == true && mounted) setState(() {});
+              },
+              child: const Text('نسيت الباسورد؟'),
+            ),
+            TextButton(
+              onPressed: () => setState(() {
+                _register = !_register;
+                _error = null;
+              }),
+              child: Text(_register ? 'عندك حساب؟ سجّل دخول' : 'جديد؟ افتح حساب'),
+            ),
+          ],
         ),
+        if (_version.isNotEmpty)
+          Center(child: Text(_version, style: TextStyle(fontSize: 11.5, color: c.dim2))),
       ],
     );
   }
