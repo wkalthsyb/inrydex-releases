@@ -240,7 +240,7 @@ class _EventScreenState extends State<EventScreen> {
 }
 
 /// نفس رابط الـ embed اللي الموقع بيستخدمه — من غير أي API key
-String? _mapUrl(EvDetail ev) {
+String? _mapUrl(Ev ev) {
   if (ev.lat != null && ev.lon != null) {
     return 'https://maps.google.com/maps?q=${ev.lat},${ev.lon}&z=16&hl=ar&output=embed';
   }
