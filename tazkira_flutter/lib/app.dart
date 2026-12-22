@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/theme.dart';
 import 'core/session.dart';
+import 'core/config.dart';
 import 'screens/home.dart';
 
 class TazkiraApp extends StatefulWidget {
@@ -17,6 +18,7 @@ class _TazkiraAppState extends State<TazkiraApp> {
   @override
   void initState() {
     super.initState();
+    ServerConfig.load();
     Session.instance.load().then((m) {
       if (mounted) setState(() => _mode = Session.instance.themeMode);
     });
