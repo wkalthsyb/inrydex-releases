@@ -7,7 +7,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import 'org_profile_screen.dart';
 import 'org_event_form.dart';
-import 'payouts_screen.dart';
+import 'payout_screen.dart';
 import 'seats_admin_screen.dart';
 
 /// لوحة المنظّم جوه نفس التطبيق: أرقامه، فعالياته، آخر المبيعات
