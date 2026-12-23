@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// إعدادات الاتصال بالسيرفر
 class ApiConfig {
-  static const String base = 'https://alwansh.site/tickets/index.php';
+  static const String base = 'https://tazkaraegy.com';
   static const String v1 = '$base/api/v1';
 }
 
