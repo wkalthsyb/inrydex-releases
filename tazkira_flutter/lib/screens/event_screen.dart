@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api.dart';
@@ -26,6 +27,20 @@ class _EventScreenState extends State<EventScreen> {
   void initState() {
     super.initState();
     _load();
+    _rememberInterest();
+  }
+
+  /// بنسجّل تصنيف الفعالية اللي الزائر فتحها عشان «مقترحة ليك»
+  Future<void> _rememberInterest() async {
+    try {
+      final cat = widget.preview?.category ?? '';
+      if (cat.isEmpty) return;
+      final p = await SharedPreferences.getInstance();
+      final cur = (p.getString('interests') ?? '').split(',').where((e) => e.trim().isNotEmpty).toList();
+      if (cur.contains(cat)) return;
+      cur.add(cat);
+      await p.setString('interests', cur.take(6).join(','));
+    } catch (_) {}
   }
 
   Future<void> _load() async {
