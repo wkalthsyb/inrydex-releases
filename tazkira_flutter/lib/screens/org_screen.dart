@@ -7,6 +7,9 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import 'org_profile_screen.dart';
 import 'org_event_form.dart';
+import 'scan_screen.dart';
+import 'payouts_screen.dart';
+import 'seats_admin_screen.dart';
 
 /// لوحة المنظّم جوه نفس التطبيق: أرقامه، فعالياته، آخر المبيعات
 class OrgScreen extends StatefulWidget {
@@ -200,6 +203,30 @@ class _OrgScreenState extends State<OrgScreen> {
                   onPressed: () => _export('pdf'),
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
                   label: const Text('تصدير PDF'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const PayoutsScreen()),
+                  ),
+                  icon: const Icon(Icons.account_balance_wallet_outlined, size: 18),
+                  label: const Text('الأرباح'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SeatsAdminScreen()),
+                  ),
+                  icon: const Icon(Icons.event_seat_outlined, size: 18),
+                  label: const Text('حجب الكراسي'),
                 ),
               ),
             ],
