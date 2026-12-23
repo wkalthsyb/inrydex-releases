@@ -11,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -63,3 +65,18 @@ jobs:
         with:
           name: tazkira-flutter-apks
           path: out/*.apk
+
+      - name: Read version
+        id: v
+        working-directory: tazkira_flutter
+        run: |
+          LINE=$(grep '^version:' pubspec.yaml | head -1 | sed 's/version: *//')
+          echo "name=${LINE%%+*}" >> "$GITHUB_OUTPUT"
+          echo "code=${LINE##*+}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tazkira-${{ steps.v.outputs.name }}
+          name: Tazkira attendee ${{ steps.v.outputs.name }} (${{ steps.v.outputs.code }})
+          files: out/tazkira-attendee.apk
