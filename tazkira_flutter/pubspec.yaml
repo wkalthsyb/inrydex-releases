@@ -36,3 +36,8 @@ flutter:
     - family: Cairo
       fonts:
         - asset: assets/fonts/Cairo.ttf
+
+# geolocator_android 4.6.2 بيقرا flutter.compileSdkVersion اللي مش متاح في القالب الحالي،
+# فبنثبّت 4.6.0 اللي بيحدد compileSdk 34 صريح.
+dependency_overrides:
+  geolocator_android: 4.6.0
