@@ -112,7 +112,11 @@ class _OrgEventFormState extends State<OrgEventForm> {
             .toList(),
       };
       final r = await Api.instance.post(_isNew ? 'org/event' : 'org/event/${widget.id}', body);
-      final id = (r['event'] as Map)['id'] as int;
+      final evMap = (r['event'] as Map?)?.cast<String, dynamic>();
+      final id = (evMap?['id'] as num?)?.toInt() ?? (r['id'] as num?)?.toInt();
+      if (id == null) {
+        throw Exception('مقدرناش نحفظ الفعالية — جرّب تاني');
+      }
       if (publish) {
         await Api.instance.post('org/event/$id/publish', {});
       }
