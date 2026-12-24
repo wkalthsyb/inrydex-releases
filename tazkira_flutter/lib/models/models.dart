@@ -17,6 +17,8 @@ class Ev {
   final double? minPrice;
   final String venueLine;
   final String dirsUrl;
+  final String slug;
+  final String url;
 
   Ev({
     required this.id,
@@ -37,6 +39,8 @@ class Ev {
     this.minPrice,
     required this.venueLine,
     this.dirsUrl = '',
+    this.slug = '',
+    this.url = '',
   });
 
   factory Ev.fromJson(Map<String, dynamic> j) => Ev(
@@ -58,6 +62,8 @@ class Ev {
         minPrice: (j['min_price'] as num?)?.toDouble(),
         venueLine: (j['venue_line'] ?? '').toString(),
         dirsUrl: (j['dirs_url'] ?? '').toString(),
+        slug: (j['slug'] ?? '').toString(),
+        url: (j['url'] ?? '').toString(),
       );
 
   Map<String, dynamic> toMap() => {
@@ -79,6 +85,8 @@ class Ev {
         'min_price': minPrice,
         'venue_line': venueLine,
         'dirs_url': dirsUrl,
+        'slug': slug,
+        'url': url,
       };
 
   factory Ev.fromMap(Map<String, dynamic> m) => Ev.fromJson(m);
