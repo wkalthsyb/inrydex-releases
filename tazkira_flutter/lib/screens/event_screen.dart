@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../models/models.dart';
 import 'seats_screen.dart';
 import '../widgets/map_embed.dart';
+import '../widgets/share_row.dart';
 
 class EventScreen extends StatefulWidget {
   final int eventId;
@@ -132,6 +133,13 @@ class _EventScreenState extends State<EventScreen> {
                       _venueCard(context, d, ev!),
                       const SizedBox(height: 12),
                       if (d.types.isNotEmpty) _pricesCard(context, d),
+                      const SizedBox(height: 12),
+                      ShareRow(
+                        title: ev!.title,
+                        url: ev.url.isNotEmpty
+                            ? ev.url
+                            : 'https://tazkaraegy.com/e/${ev.slug.isNotEmpty ? ev.slug : ev.id}',
+                      ),
                       const SizedBox(height: 90),
                     ],
                   ],
