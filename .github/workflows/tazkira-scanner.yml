@@ -47,6 +47,12 @@ jobs:
           storeFile=tazkira.jks
           EOF
 
+      - name: Add scanner dependency
+        working-directory: tazkira_flutter
+        run: |
+          grep -q '^  mobile_scanner:' pubspec.yaml || sed -i '/^  geolocator:/a\  mobile_scanner: ^5.2.3' pubspec.yaml
+          grep -n 'mobile_scanner' pubspec.yaml
+
       - name: Pub get
         working-directory: tazkira_flutter
         run: flutter pub get

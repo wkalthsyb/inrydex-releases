@@ -25,7 +25,6 @@ dependencies:
   package_info_plus: ^8.1.1
   image_picker: ^1.1.2
   geolocator: ^13.0.1
-  mobile_scanner: ^5.2.3
 
 dev_dependencies:
   flutter_test:
