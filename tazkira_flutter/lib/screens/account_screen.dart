@@ -36,9 +36,11 @@ class _AccountScreenState extends State<AccountScreen> {
   String _cf = '';
   String _version = '';
   final _name = TextEditingController();
-  final _phone = TextEditingController();
+  final _login = TextEditingController();
   final _email = TextEditingController();
   final _pass = TextEditingController();
+  final _pass2 = TextEditingController();
+  bool _showPass = false;
 
   @override
   void initState() {
@@ -54,19 +56,48 @@ class _AccountScreenState extends State<AccountScreen> {
       _error = null;
     });
     try {
+      if (_register) {
+        final em = _email.text.trim();
+        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(em)) {
+          setState(() {
+            _busy = false;
+            _error = 'اكتب إيميل صح';
+          });
+          return;
+        }
+        if (_pass.text.length < 8) {
+          setState(() {
+            _busy = false;
+            _error = 'الباسورد لازم 8 حروف على الأقل';
+          });
+          return;
+        }
+        if (_pass.text != _pass2.text) {
+          setState(() {
+            _busy = false;
+            _error = 'كلمتين السر مش زي بعض';
+          });
+          return;
+        }
+      } else if (_login.text.trim().isEmpty || _pass.text.isEmpty) {
+        setState(() {
+          _busy = false;
+          _error = 'اكتب الإيميل وكلمة السر';
+        });
+        return;
+      }
       final res = await Api.instance.post(
         _register ? 'register' : 'login',
         _register
             ? {
                 'name': _name.text.trim(),
-                'phone': _phone.text.trim(),
                 'email': _email.text.trim(),
                 'pass': _pass.text,
                 'role': _role,
                 if (_cf.isNotEmpty) 'cf': _cf,
               }
             : {
-                'phone': _phone.text.trim(),
+                'login': _login.text.trim(),
                 'pass': _pass.text,
                 if (_cf.isNotEmpty) 'cf': _cf,
               },
@@ -208,96 +239,211 @@ class _AccountScreenState extends State<AccountScreen> {
         ],
       );
     }
+    // ── شاشة الدخول/التسجيل ─────────────────────────────
+    Widget field({
+      required TextEditingController ctrl,
+      required String label,
+      required IconData icon,
+      TextInputType? kb,
+      bool pass = false,
+      Widget? suffix,
+    }) {
+      return Container(
+        margin: const EdgeInsets.only(top: 12),
+        decoration: BoxDecoration(
+          color: c.card2,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: c.line, width: 1.4),
+        ),
+        child: TextField(
+          controller: ctrl,
+          keyboardType: kb,
+          obscureText: pass && !_showPass,
+          textDirection: (kb == TextInputType.emailAddress || pass) ? TextDirection.ltr : null,
+          style: const TextStyle(fontSize: 14.5),
+          decoration: InputDecoration(
+            labelText: label,
+            prefixIcon: Icon(icon, size: 19, color: c.dim2),
+            suffixIcon: suffix,
+            border: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+          ),
+        ),
+      );
+    }
+
+    final eye = IconButton(
+      icon: Icon(_showPass ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 19, color: c.dim2),
+      onPressed: () => setState(() => _showPass = !_showPass),
+    );
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      padding: EdgeInsets.zero,
       children: [
-        Text(_register ? 'حساب جديد' : 'تسجيل الدخول',
-            style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 4),
-        Text('حساب واحد للتذاكر — تقدر تحجز من غيره كضيف كمان',
-            style: TextStyle(fontSize: 12, color: c.dim)),
-        const SizedBox(height: 16),
-        if (_register) ...[
-          TextField(controller: _name, decoration: const InputDecoration(labelText: 'الاسم بالكامل')),
-          const SizedBox(height: 12),
-          Row(
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 26, 20, 26),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [
+                c.acc.withOpacity(0.22),
+                c.card.withOpacity(0.0),
+                c.acc2.withOpacity(0.18),
+              ],
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _roleChip('مشتري', 'attendee', Icons.confirmation_number_outlined, c)),
-              const SizedBox(width: 8),
-              Expanded(child: _roleChip('منظّم فعاليات', 'organizer', Icons.dashboard_outlined, c)),
+              Text(ServerConfig.siteName,
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 26, fontWeight: FontWeight.w800, color: c.acc)),
+              const SizedBox(height: 6),
+              Text(_register ? 'افتح حسابك واحجز في دقيقة' : 'أهلاً بيك تاني — سجّل دخولك',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.txt)),
+              const SizedBox(height: 4),
+              Text('تذاكرك وحجوزاتك كلها في حسابك، والدخول على البوابة بالـQR.',
+                  style: TextStyle(fontSize: 12, color: c.dim)),
             ],
           ),
-          const SizedBox(height: 12),
-        ],
-        TextField(
-          controller: _phone,
-          keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(labelText: 'رقم الموبايل'),
         ),
-        const SizedBox(height: 10),
-        if (_register) ...[
-          TextField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'البريد الإلكتروني (اختياري)'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: c.card,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: c.line),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(child: _tab('دخول', !_register, () => setState(() { _register = false; _error = null; }))),
+                    Expanded(child: _tab('حساب جديد', _register, () => setState(() { _register = true; _error = null; }))),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (_register) ...[
+                field(ctrl: _name, label: 'الاسم بالكامل', icon: Icons.person_outline, kb: TextInputType.name),
+                field(ctrl: _email, label: 'الإيميل', icon: Icons.mail_outline, kb: TextInputType.emailAddress),
+              ] else
+                field(ctrl: _login, label: 'الإيميل أو رقم الموبايل', icon: Icons.mail_outline, kb: TextInputType.emailAddress),
+              field(ctrl: _pass, label: 'كلمة السر', icon: Icons.lock_outline, pass: true, suffix: eye),
+              if (_register)
+                field(ctrl: _pass2, label: 'تأكيد كلمة السر', icon: Icons.lock_outline, pass: true),
+              if (_register) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(child: _roleChip('مشتري', 'attendee', Icons.confirmation_number_outlined, c)),
+                    const SizedBox(width: 8),
+                    Expanded(child: _roleChip('منظّم فعاليات', 'organizer', Icons.dashboard_outlined, c)),
+                  ],
+                ),
+              ],
+              if (ServerConfig.captchaOn) ...[
+                const SizedBox(height: 12),
+                TurnstileBox(onToken: (t) => setState(() => _cf = t)),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: c.bad.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: c.bad.withOpacity(0.4)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.error_outline, size: 17, color: c.bad),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(_error!, style: TextStyle(color: c.bad, fontSize: 12.5))),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              SizedBox(
+                height: 50,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    gradient: LinearGradient(colors: [c.acc, c.acc2]),
+                    boxShadow: [BoxShadow(color: c.acc.withOpacity(0.28), blurRadius: 18, offset: const Offset(0, 8))],
+                  ),
+                  child: TextButton(
+                    onPressed: _busy ? null : _submit,
+                    child: _busy
+                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : Text(_register ? 'إنشاء الحساب' : 'دخول',
+                            style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w800, fontSize: 15.5, color: c.accTxt)),
+                  ),
+                ),
+              ),
+              if (ServerConfig.googleOn) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    onPressed: _googleBusy ? null : _google,
+                    icon: _googleBusy
+                        ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.g_mobiledata, size: 26),
+                    label: const Text('الدخول بحساب جوجل'),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: c.line, width: 1.4),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ),
+              ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () async {
+                      final ok = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(builder: (_) => const ForgotScreen()),
+                      );
+                      if (ok == true && mounted) setState(() {});
+                    },
+                    child: const Text('نسيت كلمة السر؟'),
+                  ),
+                ],
+              ),
+              if (_version.isNotEmpty)
+                Center(child: Text(_version, style: TextStyle(fontSize: 11.5, color: c.dim2))),
+            ],
           ),
-          const SizedBox(height: 10),
-        ],
-        TextField(
-          controller: _pass,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'الباسورد'),
         ),
-        if (ServerConfig.captchaOn) ...[
-          const SizedBox(height: 10),
-          TurnstileBox(onToken: (t) => setState(() => _cf = t)),
-        ],
-        if (_error != null) ...[
-          const SizedBox(height: 10),
-          Text(_error!, style: TextStyle(color: c.bad, fontSize: 12.5)),
-        ],
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: _busy
-              ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : Text(_register ? 'افتح الحساب' : 'دخول'),
-        ),
-        if (ServerConfig.googleOn) ...[
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _googleBusy ? null : _google,
-            icon: _googleBusy
-                ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.g_mobiledata, size: 26),
-            label: const Text('الدخول بحساب جوجل'),
-          ),
-        ],
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TextButton(
-              onPressed: () async {
-                final ok = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute(builder: (_) => const ForgotScreen()),
-                );
-                if (ok == true && mounted) setState(() {});
-              },
-              child: const Text('نسيت الباسورد؟'),
-            ),
-            TextButton(
-              onPressed: () => setState(() {
-                _register = !_register;
-                _error = null;
-              }),
-              child: Text(_register ? 'عندك حساب؟ سجّل دخول' : 'جديد؟ افتح حساب'),
-            ),
-          ],
-        ),
-        if (_version.isNotEmpty)
-          Center(child: Text(_version, style: TextStyle(fontSize: 11.5, color: c.dim2))),
       ],
+    );
+  }
+
+  Widget _tab(String label, bool on, VoidCallback tap) {
+    final c = context.c;
+    return InkWell(
+      onTap: tap,
+      borderRadius: BorderRadius.circular(11),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: on ? c.acc : Colors.transparent,
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: Text(label,
+            style: TextStyle(
+                fontSize: 13,
+                fontFamily: 'Cairo',
+                fontWeight: FontWeight.w800,
+                color: on ? c.accTxt : c.dim)),
+      ),
     );
   }
 }
