@@ -80,7 +80,7 @@ class _ScannerEventsState extends State<ScannerEvents> {
                     Container(
                       margin: const EdgeInsets.only(top: 12),
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: kBad.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(color: kBad.withOpacity(.12), borderRadius: BorderRadius.circular(14)),
                       child: Text(_err!, style: aStyle(13, c: kBad)),
                     ),
                   if (_events.isEmpty && _err == null)

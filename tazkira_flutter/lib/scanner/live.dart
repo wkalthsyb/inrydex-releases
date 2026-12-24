@@ -98,14 +98,14 @@ class _LiveScreenState extends State<LiveScreen> {
               Container(
                 margin: const EdgeInsets.only(top: 12),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: kWarn.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: kWarn.withOpacity(.12), borderRadius: BorderRadius.circular(12)),
                 child: Text(_err!, style: aStyle(12.5, c: kWarn)),
               ),
             if (_pending > 0)
               Container(
                 margin: const EdgeInsets.only(top: 12),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: kWarn.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: kWarn.withOpacity(.12), borderRadius: BorderRadius.circular(12)),
                 child: Text('$_pending مسحة أوفلاين لسه متزامنتش', style: aStyle(12.5, c: kWarn)),
               ),
             if (_byType.isNotEmpty) ...[

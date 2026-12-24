@@ -6,6 +6,8 @@ on:
     paths:
       - 'tazkira_flutter/lib/scanner/**'
       - 'tazkira_flutter/lib/main_scanner.dart'
+      - 'tazkira_flutter/pubspec.yaml'
+      - 'tazkira_flutter/pubspec.lock'
       - '.github/workflows/tazkira-scanner.yml'
 
 jobs:

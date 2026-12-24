@@ -190,7 +190,7 @@ class _ScanScreenState extends State<ScanScreen> {
               onTap: _sync,
               child: Container(
                 width: double.infinity,
-                color: kWarn.withValues(alpha: .16),
+                color: kWarn.withOpacity(.16),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 child: Row(
                   children: [
@@ -237,7 +237,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     child: Container(
                       width: 220, height: 220,
                       decoration: BoxDecoration(
-                        border: Border.all(color: kGold.withValues(alpha: .9), width: 3),
+                        border: Border.all(color: kGold.withOpacity(.9), width: 3),
                         borderRadius: BorderRadius.circular(24),
                       ),
                     ),
@@ -290,7 +290,7 @@ class ScanResultOverlay extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        color: color.withValues(alpha: .96),
+        color: color.withOpacity(.96),
         padding: const EdgeInsets.all(22),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -299,12 +299,12 @@ class ScanResultOverlay extends StatelessWidget {
             const SizedBox(height: 12),
             Text(head, style: aStyle(26, w: FontWeight.w800, c: Colors.white), textAlign: TextAlign.center),
             const SizedBox(height: 6),
-            Text(o.message, style: aStyle(14, c: Colors.white.withValues(alpha: .92)), textAlign: TextAlign.center),
+            Text(o.message, style: aStyle(14, c: Colors.white.withOpacity(.92)), textAlign: TextAlign.center),
             if (t != null && (t.holder.isNotEmpty || t.type.isNotEmpty)) ...[
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .18), borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: Colors.black.withOpacity(.18), borderRadius: BorderRadius.circular(16)),
                 child: Column(
                   children: [
                     _row('الاسم', t.holder),
@@ -328,7 +328,7 @@ class ScanResultOverlay extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(k, style: aStyle(12.5, c: Colors.white.withValues(alpha: .8))),
+            Text(k, style: aStyle(12.5, c: Colors.white.withOpacity(.8))),
             Flexible(child: Text(v, style: aStyle(13.5, w: FontWeight.w700, c: Colors.white), textAlign: TextAlign.left)),
           ],
         ),

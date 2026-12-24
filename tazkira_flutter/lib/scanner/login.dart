@@ -52,7 +52,7 @@ class _ScannerLoginState extends State<ScannerLogin> {
                 Container(
                   height: 64, width: 64,
                   margin: const EdgeInsets.only(bottom: 18),
-                  decoration: BoxDecoration(color: kGold.withValues(alpha: .14), borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: kGold.withOpacity(.14), borderRadius: BorderRadius.circular(20)),
                   child: const Icon(Icons.qr_code_scanner_rounded, color: kGold, size: 34),
                 ),
                 Text('ماسح التذاكر', style: aStyle(24, w: FontWeight.w800), textAlign: TextAlign.center),
@@ -75,7 +75,7 @@ class _ScannerLoginState extends State<ScannerLogin> {
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: kBad.withValues(alpha: .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: kBad.withValues(alpha: .4))),
+                    decoration: BoxDecoration(color: kBad.withOpacity(.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: kBad.withOpacity(.4))),
                     child: Text(_err!, style: aStyle(13, c: kBad)),
                   ),
                 ],
