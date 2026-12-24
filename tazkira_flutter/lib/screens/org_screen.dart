@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../core/api.dart';
 import '../core/format.dart';
@@ -145,6 +146,17 @@ class _OrgScreenState extends State<OrgScreen> {
                     if (ok == true) _load();
                   },
                   child: const Text('تعديل'),
+                ),
+                IconButton(
+                  tooltip: 'شارك صفحتك',
+                  onPressed: () async {
+                    final pub = (_profile['public_url'] ?? _org?['public_url'] ?? '').toString();
+                    if (pub.isEmpty) return;
+                    try {
+                      await Share.share('${(_profile['company'] ?? _org?['company'] ?? '').toString()}\n$pub');
+                    } catch (_) {}
+                  },
+                  icon: const Icon(Icons.share, size: 18),
                 ),
               ],
             ),
